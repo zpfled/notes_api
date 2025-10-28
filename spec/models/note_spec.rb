@@ -1,11 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Note, type: :model do
-
   describe "scopes" do
     let!(:user) { User.create!(email: "zach@bark.us") }
-    let!(:work_note) { user.notes.create!(title: "Work", body: "Work harder, not smarter", tags: ["work", "ideas"]) }
-    let!(:home_note) { user.notes.create!(title: "Home", body: "Don't buy a goat", tags: ["home"]) }
+    let!(:work_note) { user.notes.create!(title: "Work", body: "Work harder, not smarter", tags: [ "work", "ideas" ]) }
+    let!(:home_note) { user.notes.create!(title: "Home", body: "Don't buy a goat", tags: [ "home" ]) }
 
     it ".recent returns notes from last 7 days" do
       old = user.notes.create!(title: "old", body: "Last week's ideas", tags: [])

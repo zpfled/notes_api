@@ -1,5 +1,4 @@
 class NotesController < ApplicationController
-
   def show
     render json: single_resource(note_resource(note))
   end

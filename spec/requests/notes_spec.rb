@@ -1,7 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Notes", type: :request do
-
   describe "/show", type: :request do
     let!(:owner) { User.create!(email: "zach@bark.us") }
     let!(:note)  { owner.notes.create!(title: "Question", body: "What if the refrigerator had a nose?", tags: []) }
@@ -44,5 +43,4 @@ RSpec.describe "Notes", type: :request do
                                             )
     end
   end
-
 end
