@@ -18,7 +18,7 @@ RSpec.describe "Notes", type: :request do
           attributes: {
             title: "My first note",
             body: "This is a test note",
-            tags: ["test", "demo"]
+            tags: [ "test", "demo" ]
           }
         }
       }
@@ -119,11 +119,11 @@ RSpec.describe "Notes", type: :request do
   end
 
   describe 'PATCH /update', type: :request do
-    let!(:note) { user.notes.create!(title: "Old", body: "Body", tags: ["a"]) }
+    let!(:note) { user.notes.create!(title: "Old", body: "Body", tags: [ "a" ]) }
 
     it "updates a note and returns JSON:API" do
       payload = {
-        data: { type: "notes", attributes: { title: "New Title", tags: ["a","b"] } }
+        data: { type: "notes", attributes: { title: "New Title", tags: [ "a", "b" ] } }
       }
 
       patch "/notes/#{note.id}", params: payload, headers: valid_headers, as: :json
@@ -131,7 +131,7 @@ RSpec.describe "Notes", type: :request do
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
       expect(body["data"]["attributes"]["title"]).to eq("New Title")
-      expect(body["data"]["attributes"]["tags"]).to eq(["a","b"])
+      expect(body["data"]["attributes"]["tags"]).to eq([ "a", "b" ])
     end
 
     it "returns 422 with JSON:API errors on invalid update" do

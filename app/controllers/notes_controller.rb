@@ -1,6 +1,4 @@
 class NotesController < ApplicationController
-
-
   def create
     note = current_user.notes.new(note_params)
 
