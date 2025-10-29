@@ -10,7 +10,32 @@ RSpec.describe "Notes", type: :request do
     }
   end
 
-  describe "/index", type: :request do
+  describe "POST /notes" do
+    it "creates a note for the current user" do
+      payload = {
+        data: {
+          type: "notes",
+          attributes: {
+            title: "My first note",
+            body: "This is a test note",
+            tags: ["test", "demo"]
+          }
+        }
+      }
+
+      p payload
+      post "/notes", params: payload, headers: valid_headers, as: :json
+
+      expect(response).to have_http_status(:created)
+
+      json = JSON.parse(response.body)
+      expect(json["data"]["attributes"]["title"]).to eq("My first note")
+      expect(json["data"]["attributes"]["tags"]).to include("test")
+      expect(user.notes.count).to eq(1)
+    end
+  end
+
+  describe "GET /index", type: :request do
     let!(:note1) { user.notes.create!(title: "A", body: "B", tags: [ "work" ]) }
     let!(:note2) { user.notes.create!(title: "C", body: "D", tags: [ "home" ]) }
 
@@ -58,7 +83,7 @@ RSpec.describe "Notes", type: :request do
   end
 
 
-  describe "/show", type: :request do
+  describe "GET /show", type: :request do
     let!(:note)  { user.notes.create!(title: "Question", body: "What if the refrigerator had a nose?", tags: []) }
 
     it "returns 401 when missing Authorization header" do
@@ -90,6 +115,46 @@ RSpec.describe "Notes", type: :request do
                                               "body"  => "What if the refrigerator had a nose?",
                                               "tags"  => []
                                             )
+    end
+  end
+
+  describe 'PATCH /update', type: :request do
+    let!(:note) { user.notes.create!(title: "Old", body: "Body", tags: ["a"]) }
+
+    it "updates a note and returns JSON:API" do
+      payload = {
+        data: { type: "notes", attributes: { title: "New Title", tags: ["a","b"] } }
+      }
+
+      patch "/notes/#{note.id}", params: payload, headers: valid_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      body = JSON.parse(response.body)
+      expect(body["data"]["attributes"]["title"]).to eq("New Title")
+      expect(body["data"]["attributes"]["tags"]).to eq(["a","b"])
+    end
+
+    it "returns 422 with JSON:API errors on invalid update" do
+      payload = { data: { type: "notes", attributes: { title: "" } } }
+
+      patch "/notes/#{note.id}", params: payload, headers: valid_headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      body = JSON.parse(response.body)
+      expect(body["errors"]).to be_present
+    end
+  end
+
+  describe 'DELETE /destroy', type: :request do
+    let!(:note) { user.notes.create!(title: "Bad Idea", body: "Buy 7 goats", tags: []) }
+
+    it "deletes the note and returns 204 No Content" do
+      expect {
+        delete "/notes/#{note.id}", headers: valid_headers, as: :json
+      }.to change { user.notes.count }.by(-1)
+
+      expect(response).to have_http_status(:no_content)
+      expect(response.body).to be_empty
     end
   end
 end

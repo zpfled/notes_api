@@ -37,6 +37,19 @@ class ApplicationController < ActionController::API
     }
   end
 
+  def errors_for(record)
+    {
+      errors: record.errors.map do |e|
+        {
+          status: "422",
+          title:  "Unprocessable Entity",
+          detail: "#{e.attribute} #{e.message}",
+          source: { pointer: "/data/attributes/#{e.attribute}" }
+        }
+      end
+    }
+  end
+
   def single_resource(resource)
     { data: resource }
   end
