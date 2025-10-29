@@ -41,6 +41,10 @@ class ApplicationController < ActionController::API
     { data: resource }
   end
 
+  def collection(resources)
+    { data: resources.map  }
+  end
+
   def set_content_type
     response.set_header("Content-Type", "application/vnd.api+json")
   end
